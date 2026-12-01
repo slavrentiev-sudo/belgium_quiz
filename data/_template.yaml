@@ -1,10 +1,17 @@
 id: 99
+not_before: 98
 category: Category Name
 type: choice
-question: Your question text here?
+question: "Your question text here?"
 options:
-- Option A
-- Option B
-- Option C
-answer: Option A
-fun_fact: Interesting explanation shown after answering.
+  - "Option A"
+  - "Option B"
+  - "Option C"
+  - "Option D"
+answer: "Option A"
+hint: "Optional clue shown when the player asks for a hint."
+fun_fact: >
+  Interesting explanation shown after answering.
+  Can span multiple lines cleanly.
+fun_image: /static/fun/99_your_slug.jpg
+fun_link_text: "🇧🇪 See more details"
