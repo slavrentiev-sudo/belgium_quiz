@@ -1,0 +1,19 @@
+id: 3
+category: World Records
+type: multi_select
+hint: Careful—it might be a trick question!
+question: 'Despite its modest size on the map, Belgium loves going big when it comes
+  to the word ''longest.'' Which of these ''world''s longest'' titles does Belgium
+  actually hold? (Select ALL that apply):'
+options:
+- The world's longest tram line
+- The world's longest bar
+- The world's longest period without a federal government
+answer:
+- The world's longest tram line
+- The world's longest bar
+- The world's longest period without a federal government
+fun_fact: 'Trick question — ALL THREE are true! Tram: The Kusttram runs 67 km along
+  the coast (67 stops). Bar: Leuven''s Oude Markt is lined with 30+ pubs side by side.
+  No government: Belgium set the world record in 2010–2011 with 541 days without a
+  federal government (and stretched it to 652 days in 2019–2020!).'

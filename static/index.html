@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenWay — Belgium Trivia Quiz</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="pageBg" class="page-bg"></div>
+  <div class="page-vignette"></div>
+
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo-row">
+          <div class="ow-logo-pill">
+            <img
+              src="/static/OW_Logotype_RGB_99x28_s2.webp"
+              alt="OpenWay"
+              class="ow-logo-img"
+              width="99"
+              height="28"
+            />
+          </div>
+          <span class="badge">🇧🇪 BELGIUM EDITION 2026</span>
+        </div>
+        <h1>Belgium Trivia</h1>
+      </div>
+      <div class="status-box">
+        <span id="questionCount">Loading deck...</span>
+        <button class="btn-icon" id="reloadBtn" title="Reload YAML files from data/">↻</button>
+      </div>
+    </header>
+
+    <div id="yamlErrors" class="error-banner hidden"></div>
+
+    <!-- START CARD -->
+    <section id="startScreen" class="trivia-card">
+      <div class="card-flag-header">
+        <span class="black"></span><span class="yellow"></span><span class="red"></span>
+      </div>
+      <div class="card-body">
+        <h2>Small Country, Big Surprises</h2>
+        <p class="subtitle">
+          OpenWay team trivia across Belgian culture, geography, records, and everyday legends.
+        </p>
+
+        <div class="form-group">
+          <label for="playerName">Your Name / Nickname</label>
+          <input type="text" id="playerName" placeholder="e.g. Tintin, Hercule, Manneken..." maxlength="32" />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="shuffleToggle" checked />
+          <span>Shuffle deck order</span>
+        </label>
+
+        <div class="actions">
+          <button id="startBtn" class="btn-primary">Draw First Card</button>
+          <button id="viewLeaderboardBtn" class="btn-secondary">🏆 Leaderboard</button>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span>OPENWAY • BELGIUM TRIVIA</span>
+        <span>WAY4 EDITION</span>
+      </div>
+    </section>
+
+    <!-- QUIZ CARD -->
+    <section id="quizScreen" class="trivia-card hidden">
+      <div class="card-flag-header">
+        <span class="black"></span><span class="yellow"></span><span class="red"></span>
+      </div>
+
+      <div class="card-body">
+        <div class="progress-header">
+          <span id="progressText">Card 1 / 13</span>
+          <button type="button" id="scoreBadge" class="pill score-btn" title="Click to view Leaderboard">
+            🏆 Score: 0
+          </button>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="meta-row">
+          <span id="qCategory" class="category-tag">Category</span>
+          <span id="qTypeHint" class="type-tag">Single choice</span>
+        </div>
+
+        <h2 id="qText" class="question-text"></h2>
+        <p id="qHint" class="hint-text hidden"></p>
+
+        <div id="answerArea" class="answer-area"></div>
+
+        <div id="feedbackBox" class="feedback-box hidden">
+          <div class="feedback-header">
+            <strong id="feedbackTitle"></strong>
+            <span id="feedbackNote"></span>
+          </div>
+          <p class="correct-line"><strong>Answer:</strong> <span id="correctAnswerText"></span></p>
+          <p id="funFactText" class="fun-fact"></p>
+        </div>
+
+        <div class="actions">
+          <button id="submitAnswerBtn" class="btn-primary">Flip & Check</button>
+          <button id="nextBtn" class="btn-primary hidden">Next Card →</button>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span>OPENWAY • BELGIUM TRIVIA</span>
+        <span id="cardNumberFooter">#01</span>
+      </div>
+    </section>
+
+    <!-- RESULT & LEADERBOARD CARD -->
+    <section id="resultScreen" class="trivia-card hidden">
+      <div class="card-flag-header">
+        <span class="black"></span><span class="yellow"></span><span class="red"></span>
+      </div>
+
+      <div class="card-body">
+        <div id="finalSummary" class="final-summary">
+          <span class="trophy">🏆</span>
+          <h2 id="finalTitle">Deck Complete!</h2>
+          <p id="finalStats" class="subtitle"></p>
+        </div>
+
+        <h3>OpenWay Office Leaderboard</h3>
+        <div class="table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr><th>#</th><th>Player</th><th>Score</th><th>Time</th></tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <tr><td colspan="4" class="muted">No scores yet. Be the first!</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button id="backToGameBtn" class="btn-secondary hidden">← Back to Game</button>
+          <button id="playAgainBtn" class="btn-primary">Play Again</button>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span>OPENWAY • BELGIUM TRIVIA</span>
+        <span>HALL OF FAME</span>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

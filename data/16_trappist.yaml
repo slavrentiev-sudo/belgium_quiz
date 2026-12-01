@@ -1,0 +1,22 @@
+﻿id: 16
+category: Gastronomy & Traditions
+type: multi_select
+question: "Out of the world's ~10 official Trappist breweries carrying the 'Authentic Trappist Product' hexagon label, FIVE are in Belgium. Which of these are true Belgian Trappist beers? (Select all that apply)"
+options:
+  - "Westvleteren"
+  - "Chimay"
+  - "Orval"
+  - "Rochefort"
+  - "Westmalle"
+  - "Leffe"
+answer:
+  - "Westvleteren"
+  - "Chimay"
+  - "Orval"
+  - "Rochefort"
+  - "Westmalle"
+hint: "Five of these six are brewed inside active Belgian monasteries — the sixth is a famous commercial 'abbey beer' owned by AB InBev."
+fun_fact: >
+  Belgium is home to 5 of the world's authentic Trappist breweries: Chimay, Orval, Rochefort,
+  Westmalle, and Westvleteren (Achel lost its official Trappist status in 2021 when its last monks retired).
+  Leffe is an 'abbey beer' (bière d'abbaye), not brewed by Trappist monks!

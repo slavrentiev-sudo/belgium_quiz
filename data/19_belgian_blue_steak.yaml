@@ -1,0 +1,16 @@
+﻿id: 19
+category: Gastronomy & Traditions
+type: choice
+question: "Order a classic 'steak-frites' in almost any traditional Belgian brasserie, and roughly 3 out of 4 local steaks come from one famous native breed nicknamed 'the bodybuilder of cows' for its ultra-lean, sculpted muscles. Which breed is it?"
+options:
+  - "Belgian Blue (Blanc-Bleu Belge)"
+  - "Ardennes Red (Rouge des Ardennes)"
+  - "Flemish Gold (Goud van Vlaanderen)"
+  - "Brabant Black (Noir du Brabant)"
+answer: "Belgian Blue (Blanc-Bleu Belge)"
+hint: "Its name combines the country and a cool color — even though most of the cattle are actually white, blue-grey, or spotted!"
+fun_fact: >
+  The Belgian Blue (Blanc-Bleu Belge / Belgisch Witblauw) makes up nearly half of all cattle in Belgium
+  and supplies over 70% of domestic beef! Adult bulls tip the scales at a massive 1,100–1,250 kg —
+  easily 250–400 kg heavier than typical European cattle breeds (roughly the weight of a compact car) —
+  giving Belgium's signature steak-frites its famously lean, tender cut.

@@ -1,0 +1,24 @@
+id: 1
+category: Regions & Languages
+type: multi_select
+question: 'Before visiting the Belgian office, you decide to brush up on the local
+  language—only to discover that this tiny country is divided into three regions (Flanders,
+  Wallonia, and Brussels) and has three official state languages. Select ONLY the
+  real trio (and leave out the five impostors!):'
+options:
+- Belgian
+- Bruxelloise
+- Dutch
+- Flemish
+- French
+- German
+- Germanic
+- Walloon
+answer:
+- Dutch
+- French
+- German
+fun_fact: '(Impostors: Belgian, Bruxelloise, Flemish, Germanic, Walloon). ''Belgian''
+  doesn''t exist, Germanic is a language family, and Bruxelloise actually means a
+  female resident of Brussels. Flemish is the informal name for Belgian Dutch, while
+  Walloon is a distinct regional Romance language—not a federal state language.'

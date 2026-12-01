@@ -1,0 +1,30 @@
+{
+  "sergey": {
+    "name": "Sergey",
+    "score": 13,
+    "total": 20,
+    "time_sec": 225.3,
+    "updated_at": 1795803161.3329651
+  },
+  "s.l.": {
+    "name": "S.L.",
+    "score": 19,
+    "total": 20,
+    "time_sec": 760.0,
+    "updated_at": 1795821099.8013024
+  },
+  "iralav": {
+    "name": "IraLav",
+    "score": 18,
+    "total": 21,
+    "time_sec": 881.7,
+    "updated_at": 1795856812.9715214
+  },
+  "vlad": {
+    "name": "Vlad",
+    "score": 18,
+    "total": 23,
+    "time_sec": 1251.9,
+    "updated_at": 1795884350.958054
+  }
+}

@@ -1,0 +1,15 @@
+﻿id: 17
+category: Gastronomy & Traditions
+type: choice
+question: "Brewed in tiny batches by monks at Saint-Sixtus Abbey in West Flanders, 'Westvleteren 12' is regularly ranked among the world's greatest beers. What strict rule applies if you want to buy a crate directly from the monastery?"
+options:
+  - "You must reserve online in advance and register your car's license plate"
+  - "You must stay at the monastery guesthouse for at least three nights"
+  - "You can only pay with physical Belgian or Euro gold coins"
+  - "You must speak at least five sentences in West Flemish dialect"
+answer: "You must reserve online in advance and register your car's license plate"
+hint: "The monks limit sales to prevent commercial resellers from hoarding crates."
+fun_fact: >
+  The Trappist monks of Sint-Sixtus Abbey brew just enough beer to fund the monastery —
+  to stop scalpers, buyers must book a pickup slot online tied to their car's license plate
+  and promise not to resell the bottles!

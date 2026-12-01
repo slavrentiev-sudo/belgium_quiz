@@ -1,0 +1,10 @@
+id: 99
+category: Category Name
+type: choice
+question: Your question text here?
+options:
+- Option A
+- Option B
+- Option C
+answer: Option A
+fun_fact: Interesting explanation shown after answering.
