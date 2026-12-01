@@ -1,8 +1,9 @@
-﻿import { $, escapeHtml, state } from "./api.js";
+﻿import { $, escapeHtml, state } from "./api.js?v=6";
 
 export function renderAnswerControls(q, onEnterSubmit) {
   const area = $("answerArea");
   area.innerHTML = "";
+  area.style.touchAction = "";
 
   if (q.type === "choice") {
     const letters = ["A", "B", "C", "D", "E", "F"];
@@ -44,6 +45,7 @@ export function renderAnswerControls(q, onEnterSubmit) {
   }
 
   if (q.type === "order") {
+    area.style.touchAction = "none";
     renderOrderList();
     return;
   }
@@ -80,37 +82,90 @@ function renderOrderList() {
   state.orderList.forEach((item, idx) => {
     const row = document.createElement("div");
     row.className = "order-item";
+    row.dataset.value = item;
 
-    const left = document.createElement("div");
-    left.className = "order-left";
-    left.innerHTML = `<span class="order-rank">#${idx + 1}</span><span>${escapeHtml(item)}</span>`;
+    row.innerHTML = `
+      <div class="order-left">
+        <span class="order-rank">#${idx + 1}</span>
+        <span class="order-label">${escapeHtml(item)}</span>
+      </div>
+      <div class="drag-handle" aria-label="Drag to reorder">⋮⋮</div>
+    `;
 
-    const controls = document.createElement("div");
-    controls.className = "order-controls";
-
-    const upBtn = document.createElement("button");
-    upBtn.type = "button";
-    upBtn.className = "move-btn";
-    upBtn.textContent = "↑";
-    upBtn.disabled = idx === 0 || state.answered;
-    upBtn.onclick = () => {
-      [state.orderList[idx - 1], state.orderList[idx]] = [state.orderList[idx], state.orderList[idx - 1]];
-      renderOrderList();
-    };
-
-    const downBtn = document.createElement("button");
-    downBtn.type = "button";
-    downBtn.className = "move-btn";
-    downBtn.textContent = "↓";
-    downBtn.disabled = idx === state.orderList.length - 1 || state.answered;
-    downBtn.onclick = () => {
-      [state.orderList[idx + 1], state.orderList[idx]] = [state.orderList[idx], state.orderList[idx + 1]];
-      renderOrderList();
-    };
-
-    controls.append(upBtn, downBtn);
-    row.append(left, controls);
+    attachDragBehavior(row, area);
     area.appendChild(row);
+  });
+}
+
+function updateOrderRanks(area) {
+  const rows = Array.from(area.querySelectorAll(".order-item"));
+  state.orderList = rows.map((r) => r.dataset.value);
+  rows.forEach((r, idx) => {
+    const rankEl = r.querySelector(".order-rank");
+    if (rankEl) rankEl.textContent = `#${idx + 1}`;
+  });
+}
+
+function attachDragBehavior(row, area) {
+  let startY = 0;
+
+  const onMove = (clientY) => {
+    const deltaY = clientY - startY;
+    row.style.transform = `translateY(${deltaY}px) scale(1.02)`;
+
+    const siblings = Array.from(area.querySelectorAll(".order-item:not(.dragging)"));
+    for (const sib of siblings) {
+      const rect = sib.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      const rowRect = row.getBoundingClientRect();
+      const rowMidY = rowRect.top + rowRect.height / 2;
+
+      if (rowMidY < midY && row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_PRECEDING) {
+        const beforeTop = row.getBoundingClientRect().top;
+        area.insertBefore(row, sib);
+        const afterTop = row.getBoundingClientRect().top;
+        startY += afterTop - beforeTop;
+        row.style.transform = `translateY(${clientY - startY}px) scale(1.02)`;
+        updateOrderRanks(area);
+        break;
+      } else if (rowMidY > midY && row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        const beforeTop = row.getBoundingClientRect().top;
+        area.insertBefore(row, sib.nextSibling);
+        const afterTop = row.getBoundingClientRect().top;
+        startY += afterTop - beforeTop;
+        row.style.transform = `translateY(${clientY - startY}px) scale(1.02)`;
+        updateOrderRanks(area);
+        break;
+      }
+    }
+  };
+
+  const cleanup = () => {
+    row.classList.remove("dragging");
+    row.style.transform = "";
+    window.removeEventListener("pointermove", handlePointerMove);
+    window.removeEventListener("pointerup", cleanup);
+    window.removeEventListener("pointercancel", cleanup);
+    updateOrderRanks(area);
+  };
+
+  const handlePointerMove = (e) => {
+    e.preventDefault();
+    onMove(e.clientY);
+  };
+
+  row.addEventListener("pointerdown", (e) => {
+    if (state.answered) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    e.preventDefault();
+    startY = e.clientY;
+    row.classList.add("dragging");
+    row.style.transform = "scale(1.02)";
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: false });
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
   });
 }
 

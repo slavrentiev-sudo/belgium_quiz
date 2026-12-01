@@ -1,0 +1,19 @@
+﻿id: 27
+category: "Geography & Records"
+type: number
+question: >
+  Belgium is famously flat—in fact, the world's highest mountain peak is nearly 13 times
+  taller than Belgium's highest natural summit, Signal de Botrange in the High Fens
+  (Hautes Fagnes)! In 1923, locals even built a 6-meter stone staircase (the Baltia Tower)
+  on top just so visitors could stand at a clean, round 700 meters above sea level.
+  What is the natural elevation of Signal de Botrange in meters?
+answer: 694
+tolerance: 5
+unit: "meters"
+hint: "If adding a 6-meter staircase brings you up to an exact 700 meters, simply subtract 6!"
+fun_fact: >
+  At 694 meters, Signal de Botrange is actually higher than the Burj Khalifa (828 m)
+  is short—wait: the Burj Khalifa is 134 meters taller than Belgium's highest mountain!
+  In winter, Signal de Botrange is also one of the few places in Belgium with cross-country skiing.
+fun_image: /static/fun/27_highest_point.jpg
+fun_link_text: "🗼 See the 6-meter Baltia stairs at Signal de Botrange"

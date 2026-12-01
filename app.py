@@ -22,6 +22,13 @@ BG_DIR.mkdir(exist_ok=True)
 
 app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="/static")
 
+
+@app.after_request
+def add_noindex_header(response):
+    response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+    return response
+
+
 DEFAULT_BACKGROUNDS = [
     "https://wikimedia.org",
 ]
@@ -84,8 +91,6 @@ def load_questions() -> tuple[list[dict[str, Any]], list[str]]:
 
     questions.sort(key=lambda q: (int(q.get("id", 9999)), q["_file"]))
     return questions, errors
-
-
 def sanitize_for_client(q: dict[str, Any]) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "slug": q["_slug"],
@@ -247,6 +252,9 @@ def api_check():
         "note": note,
         "correct_answer": correct_display,
         "fun_fact": q.get("fun_fact", ""),
+        "fun_image": q.get("fun_image", ""),
+        "fun_link": q.get("fun_link", ""),
+        "fun_link_text": q.get("fun_link_text", ""),
     })
 
 

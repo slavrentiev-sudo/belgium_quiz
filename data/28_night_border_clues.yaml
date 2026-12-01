@@ -1,0 +1,26 @@
+﻿id: 28
+category: "Travel & Everyday Life"
+type: multi_select
+question: >
+  You are driving across Western Europe late at night—no passport control, no toll
+  booths—yet seasoned drivers joke you can tell the exact second you cross into
+  Belgium even with your eyes half-closed. Which of these famous Belgian road
+  realities are true? (Select all that apply)
+options:
+  - "The pitch-black highway suddenly turns into a brightly lit runway of streetlights"
+  - "The smooth asphalt abruptly gets bumpier—but at least every bump is generously illuminated"
+  - "From the International Space Station, Belgium's lit highways literally outline the country's borders"
+  - "All Belgian motorways charge a mandatory electronic vignette toll at the border"
+answer:
+  - "The pitch-black highway suddenly turns into a brightly lit runway of streetlights"
+  - "The smooth asphalt abruptly gets bumpier—but at least every bump is generously illuminated"
+  - "From the International Space Station, Belgium's lit highways literally outline the country's borders"
+hint: "Three of these four are classic Belgian road truths—the fake one involves paying a motorway toll!"
+fun_fact: >
+  In the 1970s, Belgium became the first country in the world to light up virtually
+  its entire motorway network—creating an iconic golden web visible at night!
+  Even though regions now dim or switch off lights on quiet stretches late at night
+  to save energy, Belgium's dense, toll-free lit interchanges (and notorious concrete
+  expansion joints compared to Dutch asphalt) still announce the border immediately.
+fun_image: /static/fun/28_night_border_clues.jpg
+fun_link_text: "🛰️ See Belgium's glowing highways at night"

@@ -1,0 +1,21 @@
+﻿id: 26
+category: "Culture & Traditions"
+type: choice
+question: >
+  Every two years in August, Brussels' iconic Grand-Place is transformed into a massive
+  70 × 24 meter tapestry woven from nearly 600,000 fresh flowers—which are packed so
+  tightly together that no soil is needed to hold them in place! Which flower is used
+  for this famous display?
+options:
+  - "Begonias"
+  - "Tulips"
+  - "Roses"
+  - "Chrysanthemums"
+answer: "Begonias"
+hint: "Belgium is the world's largest producer of these vibrant, water-rich blooms—cultivating around 60 million tubers a year, mostly around Ghent!"
+fun_fact: >
+  Begonias stay fresh in the August sun for four days without any roots or soil!
+  Over 100 volunteers assemble the entire 1,680 m² living mosaic on the cobblestones
+  of Grand-Place in less than eight hours.
+fun_image: /static/fun/26_flower_carpet.jpg
+fun_link_text: "🌸 See the Grand-Place Flower Carpet"

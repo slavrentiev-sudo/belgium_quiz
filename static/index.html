@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>OpenWay — Belgium Trivia Quiz</title>
-  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/style.css?v=6" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=6" />
 </head>
 <body>
   <div id="pageBg" class="page-bg"></div>
@@ -14,7 +16,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-logo-row">
-          <div class="ow-logo-pill">
+          <a href="https://openwaygroup.com/" target="_blank" rel="noopener noreferrer" class="ow-logo-pill" title="OpenWay Group">
             <img
               src="/static/OW_Logotype_RGB_99x28_s2.webp"
               alt="OpenWay"
@@ -22,8 +24,8 @@
               width="99"
               height="28"
             />
-          </div>
-          <span class="badge">🇧🇪 BELGIUM EDITION 2026</span>
+          </a>
+          <span class="badge">🇧🇪 BELGIUM • 2026</span>
         </div>
         <h1>Belgium Trivia</h1>
       </div>
@@ -63,7 +65,7 @@
       </div>
       <div class="card-footer">
         <span>OPENWAY • BELGIUM TRIVIA</span>
-        <span>WAY4 EDITION</span>
+        <span>MONT-SAINT-GUIBERT</span>
       </div>
     </section>
 
@@ -90,6 +92,7 @@
         </div>
 
         <h2 id="qText" class="question-text"></h2>
+        <button type="button" id="hintToggleBtn" class="hint-toggle hidden">💡 Show hint</button>
         <p id="qHint" class="hint-text hidden"></p>
 
         <div id="answerArea" class="answer-area"></div>
@@ -101,6 +104,7 @@
           </div>
           <p class="correct-line"><strong>Answer:</strong> <span id="correctAnswerText"></span></p>
           <p id="funFactText" class="fun-fact"></p>
+          <div id="funMediaRow" class="fun-media-row hidden"></div>
         </div>
 
         <div class="actions">
@@ -153,6 +157,16 @@
     </section>
   </main>
 
-  <script type="module" src="/static/js/main.js"></script>
+  <!-- IMAGE LIGHTBOX MODAL -->
+  <div id="imageModal" class="image-modal hidden" role="dialog" aria-modal="true">
+    <div class="image-modal-backdrop" id="imageModalBackdrop"></div>
+    <div class="image-modal-content">
+      <button type="button" id="closeImageModalBtn" class="image-modal-close" aria-label="Close">✕</button>
+      <img id="imageModalImg" src="" alt="Fun fact visual" />
+      <p id="imageModalCaption" class="image-modal-caption"></p>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/main.js?v=6"></script>
 </body>
 </html>

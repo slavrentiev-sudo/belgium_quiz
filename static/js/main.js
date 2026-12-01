@@ -1,5 +1,5 @@
-﻿import { $, api, escapeHtml, shuffleArray, state, TYPE_LABELS } from "./api.js";
-import { collectUserAnswer, renderAnswerControls } from "./controls.js";
+﻿import { $, api, escapeHtml, shuffleArray, state, TYPE_LABELS } from "./api.js?v=6";
+import { collectUserAnswer, renderAnswerControls } from "./controls.js?v=6";
 
 const SESSION_KEY = "be_quiz_active_session";
 
@@ -93,48 +93,77 @@ function renderYamlErrors(errors) {
   box.classList.remove("hidden");
   box.innerHTML = `<strong>YAML syntax issue in data/:</strong><br>` + errors.map(escapeHtml).join("<br>");
 }
-
 async function fetchStatus() {
   try {
     const data = await api.getStatus();
     $("questionCount").textContent = `${data.count} question${data.count === 1 ? "" : "s"} loaded`;
     renderYamlErrors(data.errors);
+
+    if (state.questions && state.questions.length > 0 && !$("quizScreen").classList.contains("hidden")) {
+      const fresh = await api.getQuestions();
+      if (fresh.questions && fresh.questions.length > 0) {
+        const bySlug = new Map(fresh.questions.map((q) => [q.slug, q]));
+        state.questions = state.questions.map((oldQ) => {
+          const updated = bySlug.get(oldQ.slug);
+          if (!updated) return oldQ;
+          return {
+            ...updated,
+            options: Array.isArray(updated.options) && updated.options.length > 1
+              ? shuffleArray(updated.options)
+              : updated.options,
+          };
+        });
+        saveSession();
+        renderQuestion();
+      }
+    }
   } catch {
     $("questionCount").textContent = "Server offline";
   }
 }
 
 async function startQuiz() {
-  const data = await api.getQuestions();
-  renderYamlErrors(data.errors);
+  const startBtn = $("startBtn");
+  startBtn.disabled = true;
+  startBtn.textContent = "Loading deck...";
 
-  if (!data.questions || data.questions.length === 0) {
-    alert("No valid YAML questions found in data/ folder!");
-    return;
-  }
+  try {
+    const data = await api.getQuestions();
+    renderYamlErrors(data.errors);
 
-  state.playerName = $("playerName").value.trim() || "Anonymous";
-  localStorage.setItem("be_quiz_name", state.playerName);
-
-  const preparedQuestions = data.questions.map((q) => {
-    if (Array.isArray(q.options) && q.options.length > 1) {
-      return { ...q, options: shuffleArray(q.options) };
+    if (!data.questions || data.questions.length === 0) {
+      alert("No valid YAML questions found in data/ folder!");
+      return;
     }
-    return q;
-  });
 
-  const shuffled = $("shuffleToggle").checked ? shuffleArray(preparedQuestions) : preparedQuestions;
-  state.questions = resolveNotBefore(shuffled);
-  state.currentIndex = 0;
-  state.score = 0;
-  state.startTime = performance.now();
+    state.playerName = $("playerName").value.trim() || "Anonymous";
+    localStorage.setItem("be_quiz_name", state.playerName);
 
-  saveSession();
+    const preparedQuestions = data.questions.map((q) => {
+      if (Array.isArray(q.options) && q.options.length > 1) {
+        return { ...q, options: shuffleArray(q.options) };
+      }
+      return q;
+    });
 
-  $("startScreen").classList.add("hidden");
-  $("resultScreen").classList.add("hidden");
-  $("quizScreen").classList.remove("hidden");
-  renderQuestion();
+    const shuffled = $("shuffleToggle").checked ? shuffleArray(preparedQuestions) : preparedQuestions;
+    state.questions = resolveNotBefore(shuffled);
+    state.currentIndex = 0;
+    state.score = 0;
+    state.startTime = performance.now();
+
+    saveSession();
+
+    $("startScreen").classList.add("hidden");
+    $("resultScreen").classList.add("hidden");
+    $("quizScreen").classList.remove("hidden");
+    renderQuestion();
+  } catch {
+    alert("Connection hiccup while loading cards. Please tap Draw First Card again.");
+  } finally {
+    startBtn.disabled = false;
+    startBtn.textContent = "Draw First Card";
+  }
 }
 
 function renderQuestion() {
@@ -156,24 +185,38 @@ function renderQuestion() {
 
   applyRandomBackground();
 
+  const hintBtn = $("hintToggleBtn");
+  const hintBox = $("qHint");
+  hintBox.classList.add("hidden");
+
   if (q.hint) {
-    $("qHint").textContent = `Hint: ${q.hint}`;
-    $("qHint").classList.remove("hidden");
+    hintBtn.classList.remove("hidden");
+    hintBox.textContent = `💡 ${q.hint}`;
+    hintBtn.onclick = () => {
+      hintBtn.classList.add("hidden");
+      hintBox.classList.remove("hidden");
+    };
   } else {
-    $("qHint").classList.add("hidden");
+    hintBtn.classList.add("hidden");
+    hintBox.textContent = "";
   }
 
   $("feedbackBox").classList.add("hidden");
+  $("funMediaRow").innerHTML = "";
+  $("funMediaRow").classList.add("hidden");
   $("submitAnswerBtn").classList.remove("hidden");
   $("submitAnswerBtn").disabled = false;
+  $("submitAnswerBtn").textContent = "Flip & Check";
   $("nextBtn").classList.add("hidden");
   $("nextBtn").textContent = state.currentIndex === total - 1 ? "Finish & See Leaderboard" : "Next Card →";
 
   renderAnswerControls(q, submitAnswer);
 }
 
+let isSubmitting = false;
+
 async function submitAnswer() {
-  if (state.answered) return;
+  if (state.answered || isSubmitting) return;
   const q = state.questions[state.currentIndex];
   const userAnswer = collectUserAnswer(q);
 
@@ -187,43 +230,92 @@ async function submitAnswer() {
     return;
   }
 
-  $("submitAnswerBtn").disabled = true;
-  const result = await api.checkAnswer(q.slug, userAnswer);
+  isSubmitting = true;
+  const submitBtn = $("submitAnswerBtn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Checking...";
 
-  state.answered = true;
-  if (result.correct) {
-    state.score += 1;
-    $("scoreBadge").textContent = `🏆 Score: ${state.score}`;
+  try {
+    const result = await api.checkAnswer(q.slug, userAnswer);
+
+    state.answered = true;
+    if (result.correct) {
+      state.score += 1;
+      $("scoreBadge").textContent = `🏆 Score: ${state.score}`;
+    }
+    saveSession();
+
+    $("answerArea").querySelectorAll("button, input").forEach((el) => (el.disabled = true));
+
+    const fb = $("feedbackBox");
+    fb.classList.remove("hidden", "correct", "wrong");
+    fb.classList.add(result.correct ? "correct" : "wrong");
+    $("feedbackTitle").textContent = result.correct ? "✅ Correct!" : "❌ Incorrect";
+    $("feedbackNote").textContent = result.note || "";
+    $("correctAnswerText").textContent = result.correct_answer || "";
+    $("funFactText").textContent = result.fun_fact ? `💡 ${result.fun_fact}` : "";
+
+    const mediaRow = $("funMediaRow");
+    mediaRow.innerHTML = "";
+    mediaRow.classList.add("hidden");
+
+    if (result.fun_image) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fun-link-btn";
+      btn.textContent = result.fun_link_text || "🖼️ View picture";
+      btn.onclick = () => openImageModal(result.fun_image, result.fun_link_text || "");
+      mediaRow.appendChild(btn);
+      mediaRow.classList.remove("hidden");
+    } else if (result.fun_link) {
+      const a = document.createElement("a");
+      a.href = result.fun_link;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "fun-link-btn";
+      a.textContent = result.fun_link_text || "🔗 Learn more";
+      mediaRow.appendChild(a);
+      mediaRow.classList.remove("hidden");
+    }
+
+    submitBtn.classList.add("hidden");
+    $("nextBtn").classList.remove("hidden");
+    $("progressFill").style.width = `${((state.currentIndex + 1) / state.questions.length) * 100}%`;
+  } catch {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Retry Flip & Check";
+    alert("Network timeout on mobile connection. Tap 'Retry Flip & Check'!");
+  } finally {
+    isSubmitting = false;
   }
-  saveSession();
+}
+function openImageModal(src, caption = "") {
+  $("imageModalImg").src = src;
+  $("imageModalCaption").textContent = caption;
+  $("imageModal").classList.remove("hidden");
+}
 
-  $("answerArea").querySelectorAll("button, input").forEach((el) => (el.disabled = true));
-
-  const fb = $("feedbackBox");
-  fb.classList.remove("hidden", "correct", "wrong");
-  fb.classList.add(result.correct ? "correct" : "wrong");
-  $("feedbackTitle").textContent = result.correct ? "✅ Correct!" : "❌ Incorrect";
-  $("feedbackNote").textContent = result.note || "";
-  $("correctAnswerText").textContent = result.correct_answer || "";
-  $("funFactText").textContent = result.fun_fact ? `💡 ${result.fun_fact}` : "";
-
-  $("submitAnswerBtn").classList.add("hidden");
-  $("nextBtn").classList.remove("hidden");
-  $("progressFill").style.width = `${((state.currentIndex + 1) / state.questions.length) * 100}%`;
+function closeImageModal() {
+  $("imageModal").classList.add("hidden");
+  $("imageModalImg").src = "";
 }
 
 async function openLeaderboardOverlay(fromQuiz = false) {
-  const board = await api.getLeaderboard();
-  $("startScreen").classList.add("hidden");
-  $("quizScreen").classList.add("hidden");
-  $("resultScreen").classList.remove("hidden");
-  $("finalSummary").classList.add("hidden");
-  if (fromQuiz) {
-    $("backToGameBtn").classList.remove("hidden");
-  } else {
-    $("backToGameBtn").classList.add("hidden");
+  try {
+    const board = await api.getLeaderboard();
+    $("startScreen").classList.add("hidden");
+    $("quizScreen").classList.add("hidden");
+    $("resultScreen").classList.remove("hidden");
+    $("finalSummary").classList.add("hidden");
+    if (fromQuiz) {
+      $("backToGameBtn").classList.remove("hidden");
+    } else {
+      $("backToGameBtn").classList.add("hidden");
+    }
+    renderLeaderboard(board);
+  } catch {
+    alert("Could not load leaderboard right now. Please try again.");
   }
-  renderLeaderboard(board);
 }
 
 async function finishQuiz() {
@@ -240,13 +332,17 @@ async function finishQuiz() {
   $("finalStats").textContent = `You scored ${state.score} out of ${total} in ${elapsedSec.toFixed(1)}s.`;
   applyRandomBackground();
 
-  const board = await api.submitScore({
-    player_name: state.playerName,
-    score: state.score,
-    total,
-    time_sec: elapsedSec,
-  });
-  renderLeaderboard(board);
+  try {
+    const board = await api.submitScore({
+      player_name: state.playerName,
+      score: state.score,
+      total,
+      time_sec: elapsedSec,
+    });
+    renderLeaderboard(board);
+  } catch {
+    $("leaderboardBody").innerHTML = `<tr><td colspan="4" class="muted">Could not sync score due to network error.</td></tr>`;
+  }
 }
 
 function renderLeaderboard(board) {
@@ -307,4 +403,10 @@ window.addEventListener("DOMContentLoaded", async () => {
     applyRandomBackground();
     fetchStatus();
   };
+
+  $("closeImageModalBtn").onclick = closeImageModal;
+  $("imageModalBackdrop").onclick = closeImageModal;
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeImageModal();
+  });
 });

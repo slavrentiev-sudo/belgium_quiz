@@ -1,0 +1,24 @@
+﻿id: 29
+category: "Beer & Pub Culture"
+type: choice
+question: >
+  You sit down at a Belgian café and order a specific beer. The waiter returns
+  looking deeply apologetic, explaining that the matching glasses just came out
+  of the dishwasher and are still hot—and politely asks your permission before
+  pouring your beer into a different glass of a similar shape. Why is this such
+  a big deal in Belgium?
+options:
+  - "Every Belgian beer has its own custom-designed glass, and serving it in the wrong one is considered a serious pub sin"
+  - "Belgian food-safety law strictly forbids serving cold beer in glasses above 30°C"
+  - "Different beer brands use color-coded glasses to calculate the bar bill at the end"
+  - "Bars receive heavy fines from breweries if caught pouring beer into a rival brewery's glass"
+answer: "Every Belgian beer has its own custom-designed glass, and serving it in the wrong one is considered a serious pub sin"
+hint: "It's not a legal fine—it's unwritten Belgian beer etiquette, where glass shape controls foam, aroma, and brand pride!"
+fun_fact: >
+  In Belgium, over 1,500 beers each have their own signature glass—from wide-mouthed
+  Trappist chalices and Kwak's wooden-stand stirrup glass to Orval's angular goblet.
+  A proper Belgian bartender will either wait for the branded glass to cool down,
+  rinse it with cold water, or formally apologize before ever pouring a beer into
+  a 'wrong' glass!
+fun_image: /static/fun/29_beer_glass_etiquette.png
+fun_link_text: "🍺 See iconic Belgian beer glasses"

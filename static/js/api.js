@@ -37,38 +37,50 @@ export function shuffleArray(arr) {
   }
   return copy;
 }
+async function fetchWithTimeout(url, options = {}, timeoutMs = 7000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export const api = {
   async getStatus() {
-    const res = await fetch("/api/status");
-    return res.json();
+    return fetchWithTimeout("/api/status");
   },
   async getBackgrounds() {
-    const res = await fetch("/api/backgrounds");
-    return res.json();
+    return fetchWithTimeout("/api/backgrounds");
   },
   async getQuestions() {
-    const res = await fetch("/api/questions");
-    return res.json();
+    return fetchWithTimeout("/api/questions", {}, 10000);
   },
   async checkAnswer(slug, answer) {
-    const res = await fetch("/api/check", {
+    const payload = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ slug, answer }),
-    });
-    return res.json();
+    };
+    try {
+      return await fetchWithTimeout("/api/check", payload, 7000);
+    } catch (err) {
+      return await fetchWithTimeout("/api/check", payload, 8000);
+    }
   },
   async getLeaderboard() {
-    const res = await fetch("/api/leaderboard");
-    return res.json();
+    return fetchWithTimeout("/api/leaderboard");
   },
   async submitScore(payload) {
-    const res = await fetch("/api/leaderboard", {
+    return fetchWithTimeout("/api/leaderboard", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    return res.json();
   },
 };
