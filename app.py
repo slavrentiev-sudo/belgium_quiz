@@ -1,4 +1,6 @@
 ﻿from __future__ import annotations
+from flask import Flask, jsonify, request, send_file, send_from_directory
+from cards_pdf import generate_cards_pdf
 
 import difflib
 import json
@@ -270,23 +272,44 @@ def submit_score():
     data = request.get_json(silent=True) or {}
     clean_name = str(data.get("player_name", "")).strip()[:32] or "Anonymous"
     score = int(data.get("score", 0))
+    answered = int(data.get("answered", 0))
     total = int(data.get("total", 0))
     time_sec = float(data.get("time_sec", 0.0))
+    run_id = str(data.get("run_id", "")).strip()
 
     board = load_leaderboard_from_disk()
     key = clean_name.lower()
     existing = board.get(key)
+
     new_entry = {
         "name": clean_name,
         "score": score,
+        "answered": answered,
         "total": total,
         "time_sec": round(time_sec, 1),
+        "run_id": run_id,
         "updated_at": time.time(),
     }
-    if not existing or (new_entry["score"], -new_entry["time_sec"]) >= (
+
+    same_run = bool(existing and run_id and existing.get("run_id") == run_id)
+    is_better = not existing or (new_entry["score"], -new_entry["time_sec"]) >= (
         existing["score"],
         -existing["time_sec"],
-    ):
+    )
+
+    if same_run or is_better:
         board[key] = new_entry
         save_leaderboard_to_disk(board)
+
     return get_leaderboard()
+
+@app.get("/api/cards.pdf")
+def download_cards_pdf():
+    questions, _ = load_questions()
+    pdf_buf = generate_cards_pdf(questions)
+    return send_file(
+        pdf_buf,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name="belgium_trivia_cards.pdf",
+    )

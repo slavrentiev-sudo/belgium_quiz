@@ -3,9 +3,14 @@ import { collectUserAnswer, renderAnswerControls } from "./controls.js?v=6";
 
 const SESSION_KEY = "be_quiz_active_session";
 
+function makeRunId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
 function saveSession() {
   if (!state.questions || state.questions.length === 0) return;
   const payload = {
+    runId: state.runId,
     playerName: state.playerName,
     questions: state.questions,
     currentIndex: state.currentIndex,
@@ -27,6 +32,7 @@ function restoreSession() {
     if (!saved || !Array.isArray(saved.questions) || saved.questions.length === 0) return false;
     if (saved.currentIndex >= saved.questions.length) return false;
 
+    state.runId = saved.runId || makeRunId();
     state.playerName = saved.playerName || "Anonymous";
     state.questions = saved.questions;
     state.currentIndex = saved.currentIndex;
@@ -136,6 +142,7 @@ async function startQuiz() {
       return;
     }
 
+    state.runId = makeRunId();
     state.playerName = $("playerName").value.trim() || "Anonymous";
     localStorage.setItem("be_quiz_name", state.playerName);
 
@@ -215,6 +222,20 @@ function renderQuestion() {
 
 let isSubmitting = false;
 
+async function syncProgressToLeaderboard() {
+  const elapsedSec = (performance.now() - state.startTime) / 1000;
+  const total = state.questions.length;
+  const answered = Math.min(state.currentIndex + 1, total);
+
+  return api.submitScore({
+    player_name: state.playerName,
+    score: state.score,
+    answered,
+    total,
+    time_sec: elapsedSec,
+    run_id: state.runId || makeRunId(),
+  });
+}
 async function submitAnswer() {
   if (state.answered || isSubmitting) return;
   const q = state.questions[state.currentIndex];
@@ -244,6 +265,7 @@ async function submitAnswer() {
       $("scoreBadge").textContent = `🏆 Score: ${state.score}`;
     }
     saveSession();
+    syncProgressToLeaderboard().catch(() => {});
 
     $("answerArea").querySelectorAll("button, input").forEach((el) => (el.disabled = true));
 
@@ -289,6 +311,7 @@ async function submitAnswer() {
     isSubmitting = false;
   }
 }
+
 function openImageModal(src, caption = "") {
   $("imageModalImg").src = src;
   $("imageModalCaption").textContent = caption;
@@ -336,8 +359,10 @@ async function finishQuiz() {
     const board = await api.submitScore({
       player_name: state.playerName,
       score: state.score,
+      answered: total,
       total,
       time_sec: elapsedSec,
+      run_id: state.runId || makeRunId(),
     });
     renderLeaderboard(board);
   } catch {
@@ -352,15 +377,19 @@ function renderLeaderboard(board) {
     return;
   }
   tbody.innerHTML = board
-    .map(
-      (row, i) => `
+    .map((row, i) => {
+      const doneNote =
+        typeof row.answered === "number" && row.answered < row.total
+          ? ` <span class="muted">(${row.answered}/${row.total} done)</span>`
+          : "";
+      return `
       <tr>
         <td>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}</td>
         <td><strong>${escapeHtml(row.name)}</strong></td>
-        <td>${row.score} / ${row.total}</td>
+        <td>${row.score} / ${row.total}${doneNote}</td>
         <td>${row.time_sec}s</td>
-      </tr>`
-    )
+      </tr>`;
+    })
     .join("");
 }
 

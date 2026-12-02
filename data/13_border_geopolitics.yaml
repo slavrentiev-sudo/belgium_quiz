@@ -1,19 +1,16 @@
 id: 13
 category: Border Geopolitics
 type: choice
-question: Around the world, 'tripoints' where three borders meet are fairly common—and
-  today, Belgium has two of them. Meanwhile, Africa's famous Kazungula 'quadripoint'
-  isn't actually exact (it consists of two tripoints 150 meters apart). Until 1920,
-  what rare geographical world record did Belgium hold at Vaalserberg?
+question: "Around the world, 'tripoints' where three borders meet are common—and Belgium has two today. Until 1920, what rare geographical world record did Belgium hold at Vaalserberg?"
 options:
-- A 100% exact land quadripoint—where four borders met at one single point
-- A quintuple border—where five European states shared a single boundary stone
-- A double-enclave tripoint—where three countries met inside a lake with no land access
-answer: A 100% exact land quadripoint—where four borders met at one single point
-fun_fact: True international quadripoints are virtually nonexistent on world maps!
-  From 1816 to 1920, Vaalserberg (Vierlandenpunt) was a mathematically exact four-border
-  intersection between Belgium, the Netherlands, Prussia/Germany, and Neutral Moresnet—a
-  tiny 3.5 km² neutral territory created over a disputed zinc mine. When Belgium annexed
-  Moresnet in 1920, the spot reverted to a tripoint (Drielandenpunt)!
+  - "A 100% exact land quadripoint—where four borders met at one point"
+  - "A quintuple border—where five states shared one boundary stone"
+  - "A double-enclave tripoint inside a lake with no land access"
+answer: "A 100% exact land quadripoint—where four borders met at one point"
+fun_fact: >
+  Unlike Africa's Kazungula (actually two tripoints 150 m apart), Vaalserberg (Vierlandenpunt)
+  was a mathematically exact four-border point from 1816 to 1920 between Belgium, the Netherlands,
+  Prussia/Germany, and tiny Neutral Moresnet (3.5 km²). When Belgium annexed Moresnet in 1920,
+  it became a tripoint!
 fun_image: /static/fun/13_border_geopolitics.jpg
 fun_link_text: "🧭 See the historic 4-border point"
