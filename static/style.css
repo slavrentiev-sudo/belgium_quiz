@@ -404,3 +404,18 @@ input:focus { border-color: var(--ow-blue-bright); box-shadow: 0 0 0 3px rgba(0,
 .leaderboard-table th, .leaderboard-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); }
 .leaderboard-table th { color: var(--ow-cyan); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .muted { color: var(--muted); }
+
+.top-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-top-pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; color: #e2e8f0; background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); text-decoration: none; cursor: pointer; line-height: 1.2; }
+.btn-top-pill:hover { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.6); color: #ffffff; }
+
+.topbar { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding-top: 8px; padding-bottom: 8px; }
+.top-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-top-pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; color: #e2e8f0; background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); text-decoration: none; cursor: pointer; line-height: 1.2; }
+.btn-top-pill:hover { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.6); color: #ffffff; }
+
+.topbar { display: flex; flex-direction: column; gap: 8px; }
+.topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex-wrap: nowrap; }
+.topbar-title-row h1 { margin: 0; font-size: clamp(1.15rem, 4.6vw, 1.75rem); white-space: nowrap; line-height: 1.1; }
+.topbar-title-row .status-box { white-space: nowrap; flex-shrink: 0; padding: 4px 10px; font-size: clamp(0.72rem, 3vw, 0.85rem); }
+@media (max-width: 400px) { .btn-top-pill { padding: 5px 9px; font-size: 0.76rem; } .ow-logo-img { width: 84px; height: auto; } }

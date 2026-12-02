@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>OpenWay — Belgium Trivia Quiz</title>
-  <link rel="stylesheet" href="/static/style.css?v=6" />
+  <link rel="stylesheet" href="/static/style.css?v=9" />
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=6" />
 </head>
 <body>
@@ -13,27 +13,7 @@
   <div class="page-vignette"></div>
 
   <main class="container">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-logo-row">
-          <a href="https://openwaygroup.com/" target="_blank" rel="noopener noreferrer" class="ow-logo-pill" title="OpenWay Group">
-            <img
-              src="/static/OW_Logotype_RGB_99x28_s2.webp"
-              alt="OpenWay"
-              class="ow-logo-img"
-              width="99"
-              height="28"
-            />
-          </a>
-          <span class="badge">🇧🇪 BELGIUM • 2026</span>
-        </div>
-        <h1>Belgium Trivia</h1>
-      </div>
-      <div class="status-box">
-        <span id="questionCount">Loading deck...</span>
-        <button class="btn-icon" id="reloadBtn" title="Reload YAML files from data/">↻</button>
-      </div>
-    </header>
+    <header class="topbar"><div class="topbar-row"><a href="https://openwaygroup.com" target="_blank" rel="noopener noreferrer" class="ow-logo-pill" title="OpenWay Group"><img src="/static/OW_Logotype_RGB_99x28_s2.webp" alt="OpenWay" class="ow-logo-img" width="99" height="28" /></a><div class="top-actions"><button type="button" id="viewLeaderboardBtn" class="btn-top-pill">🏆 Leaderboard</button><a href="/api/cards.pdf" class="btn-top-pill">🖨️ PDF</a></div></div><div class="topbar-row topbar-title-row"><h1>Belgium Trivia</h1><div class="status-box"><span id="questionCount">Loading deck...</span><button class="btn-icon" id="reloadBtn" title="Reload YAML files from data/">↻</button></div></div></header>
 
     <div id="yamlErrors" class="error-banner hidden"></div>
 
@@ -59,14 +39,12 @@
         </label>
 
         <div class="actions">
-          <button id="startBtn" class="btn-primary">Draw First Card</button>
-          <button id="viewLeaderboardBtn" class="btn-secondary">🏆 Leaderboard</button>
-          <a href="/api/cards.pdf" class="btn-secondary" style="text-decoration: none;">🖨️ Print Deck (PDF)</a>
+          <button id="startBtn" class="btn-primary" style="width: 100%;">Draw First Card</button>
         </div>
       </div>
       <div class="card-footer">
         <span>OPENWAY • BELGIUM TRIVIA</span>
-        <span>MONT-SAINT-GUIBERT</span>
+        <span>2026</span>
       </div>
     </section>
 
@@ -168,6 +146,6 @@
     </div>
   </div>
 
-  <script type="module" src="/static/js/main.js?v=7"></script>
+  <script type="module" src="/static/js/main.js?v=8"></script>
 </body>
 </html>

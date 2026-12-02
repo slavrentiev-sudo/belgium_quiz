@@ -424,7 +424,7 @@ window.addEventListener("DOMContentLoaded", async () => {
       finishQuiz();
     }
   };
-  $("viewLeaderboardBtn").onclick = () => openLeaderboardOverlay(false);
+  $("viewLeaderboardBtn").onclick = () => { const inQuiz = !$("quizScreen").classList.contains("hidden"); openLeaderboardOverlay(inQuiz); };
   $("playAgainBtn").onclick = () => {
     clearSession();
     $("resultScreen").classList.add("hidden");
