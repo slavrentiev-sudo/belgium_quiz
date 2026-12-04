@@ -1,0 +1,18 @@
+﻿id: 31
+category: Travel & Everyday Life
+type: choice
+question: "You land at an airport, walk into the restroom to wash your hands, and instantly know you're in Belgium—even with your eyes closed. What unmistakable sensation gives it away?"
+options:
+  - "Only ice-cold water comes out of the tap—hot water is almost unheard of in Belgian public restrooms"
+  - "The tap water is lightly carbonated and fizzes on your hands like sparkling mineral water"
+  - "The soap dispenser gives thick foam that smells strongly of Belgian dark chocolate"
+  - "A motion sensor blasts warm air directly onto your wrists while you wash"
+answer: "Only ice-cold water comes out of the tap—hot water is almost unheard of in Belgian public restrooms"
+hint: "Think about water temperature—even in fancy airports and restaurants, there is rarely a red 'hot' dot on the faucet!"
+fun_fact: >
+  In Belgium, public restrooms—from Brussels Airport to train stations and cozy brasseries—almost
+  exclusively supply cold water! Beyond saving energy and avoiding separate boilers, cold-only
+  plumbing reduces the risk of Legionella bacteria in lukewarm pipes—and if you're lucky, it's
+  not paired with a push-button tap that shuts off after two seconds!
+fun_image: /static/fun/31_cold_water_restrooms.png
+fun_link_text: "🚰 See the classic Belgian cold-water push tap"
