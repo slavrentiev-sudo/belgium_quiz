@@ -4,7 +4,9 @@ import { collectUserAnswer, renderAnswerControls } from "./controls.js?v=6";
 const SESSION_KEY = "be_quiz_active_session";
 
 function makeRunId() {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const bytes = new Uint8Array(18);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function saveSession() {
@@ -32,7 +34,9 @@ function restoreSession() {
     if (!saved || !Array.isArray(saved.questions) || saved.questions.length === 0) return false;
     if (saved.currentIndex >= saved.questions.length) return false;
 
-    state.runId = saved.runId || makeRunId();
+    state.runId = /^[A-Za-z0-9_-]{16,128}$/.test(saved.runId || "")
+      ? saved.runId
+      : makeRunId();
     state.playerName = saved.playerName || "Anonymous";
     state.questions = saved.questions;
     state.currentIndex = saved.currentIndex;
@@ -257,7 +261,7 @@ async function submitAnswer() {
   submitBtn.textContent = "Checking...";
 
   try {
-    const result = await api.checkAnswer(q.slug, userAnswer);
+    const result = await api.checkAnswer(q.slug, userAnswer, state.runId);
 
     state.answered = true;
     if (result.correct) {

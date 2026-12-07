@@ -4,7 +4,10 @@ from cards_pdf import generate_cards_pdf
 
 import difflib
 import json
+import math
+import os
 import re
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -23,11 +26,30 @@ STATIC_DIR.mkdir(exist_ok=True)
 BG_DIR.mkdir(exist_ok=True)
 
 app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="/static")
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+
+LEADERBOARD_LOCK = threading.RLock()
+ACTIVE_RUNS: dict[str, dict[str, Any]] = {}
+REQUEST_COUNTS: dict[str, tuple[float, int]] = {}
+REQUEST_COUNTS_LOCK = threading.Lock()
 
 
 @app.after_request
 def add_noindex_header(response):
     response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: https:; "
+        "base-uri 'self'; "
+        "frame-ancestors 'none'; "
+        "object-src 'none'"
+    )
     return response
 
 
@@ -41,16 +63,22 @@ def load_leaderboard_from_disk() -> dict[str, dict[str, Any]]:
         return {}
     try:
         data = json.loads(LEADERBOARD_FILE.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
+        if not isinstance(data, dict):
+            return {}
+        valid: dict[str, dict[str, Any]] = {}
+        for key, entry in data.items():
+            if isinstance(key, str) and isinstance(entry, dict):
+                valid[key] = entry
+        return valid
     except Exception:
         return {}
 
 
 def save_leaderboard_to_disk(board: dict[str, dict[str, Any]]) -> None:
-    LEADERBOARD_FILE.write_text(
-        json.dumps(board, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    temporary = LEADERBOARD_FILE.with_suffix(".json.tmp")
+    payload = json.dumps(board, ensure_ascii=False, indent=2)
+    temporary.write_text(payload, encoding="utf-8")
+    os.replace(temporary, LEADERBOARD_FILE)
 
 
 LEADERBOARD: dict[str, dict[str, Any]] = load_leaderboard_from_disk()
@@ -118,6 +146,32 @@ def normalize_text(text: str) -> str:
     stopwords = {"a", "an", "the", "le", "la", "les", "de", "het", "een", "of", "in", "for"}
     tokens = [t for t in text.split() if t not in stopwords]
     return " ".join(tokens)
+
+
+def rate_limit(limit: int, window_sec: int = 60) -> tuple[bool, int]:
+    key = request.remote_addr or "unknown"
+    now = time.time()
+    with REQUEST_COUNTS_LOCK:
+        window_start, count = REQUEST_COUNTS.get(key, (now, 0))
+        if now - window_start >= window_sec:
+            window_start, count = now, 0
+        count += 1
+        REQUEST_COUNTS[key] = (window_start, count)
+        if len(REQUEST_COUNTS) > 10_000:
+            stale = [
+                address for address, (start, _) in REQUEST_COUNTS.items()
+                if now - start >= window_sec
+            ]
+            for address in stale:
+                REQUEST_COUNTS.pop(address, None)
+    if count > limit:
+        return False, max(0, int(window_sec - (now - window_start)))
+    return True, 0
+
+
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify({"detail": "Request body too large"}), 413
 
 
 def check_answer(q: dict[str, Any], user_answer: Any) -> tuple[bool, str, str]:
@@ -224,7 +278,6 @@ def status():
     return jsonify({
         "count": len(questions),
         "errors": errors,
-        "data_dir": str(DATA_DIR),
     })
 
 
@@ -239,8 +292,14 @@ def get_questions():
 
 @app.post("/api/check")
 def api_check():
-    data = request.get_json(silent=True) or {}
-    slug = data.get("slug", "")
+    allowed, retry_after = rate_limit(120)
+    if not allowed:
+        return jsonify({"detail": "Too many requests"}), 429
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"detail": "Invalid JSON body"}), 400
+    slug = str(data.get("slug", "")).strip()
     answer = data.get("answer")
 
     questions, _ = load_questions()
@@ -249,6 +308,26 @@ def api_check():
         return jsonify({"detail": "Question not found"}), 404
 
     is_correct, note, correct_display = check_answer(q, answer)
+    run_id = str(data.get("run_id", "")).strip()
+    if run_id and re.fullmatch(r"[A-Za-z0-9_-]{16,128}", run_id):
+        now = time.time()
+        with LEADERBOARD_LOCK:
+            for expired in [
+                key for key, run in ACTIVE_RUNS.items()
+                if now - float(run["started_at"]) > 24 * 60 * 60
+            ]:
+                ACTIVE_RUNS.pop(expired, None)
+            run = ACTIVE_RUNS.setdefault(run_id, {
+                "started_at": now,
+                "score": 0,
+                "answered_slugs": set(),
+                "total": len(questions),
+            })
+            if slug not in run["answered_slugs"]:
+                run["answered_slugs"].add(slug)
+                if is_correct:
+                    run["score"] += 1
+
     return jsonify({
         "correct": is_correct,
         "note": note,
@@ -262,44 +341,85 @@ def api_check():
 
 @app.get("/api/leaderboard")
 def get_leaderboard():
-    entries = list(load_leaderboard_from_disk().values())
-    entries.sort(key=lambda x: (-x["score"], x["time_sec"], x["updated_at"]))
-    return jsonify(entries[:30])
+    with LEADERBOARD_LOCK:
+        entries = list(load_leaderboard_from_disk().values())
+    valid_entries = [
+        entry for entry in entries
+        if isinstance(entry.get("score"), (int, float))
+        and isinstance(entry.get("time_sec"), (int, float))
+        and isinstance(entry.get("updated_at"), (int, float))
+    ]
+    valid_entries.sort(key=lambda x: (-x["score"], x["time_sec"], x["updated_at"]))
+    return jsonify(valid_entries[:30])
 
 
 @app.post("/api/leaderboard")
 def submit_score():
-    data = request.get_json(silent=True) or {}
-    clean_name = str(data.get("player_name", "")).strip()[:32] or "Anonymous"
-    score = int(data.get("score", 0))
-    answered = int(data.get("answered", 0))
-    total = int(data.get("total", 0))
-    time_sec = float(data.get("time_sec", 0.0))
+    allowed, retry_after = rate_limit(30)
+    if not allowed:
+        response = jsonify({"detail": "Too many requests"})
+        response.headers["Retry-After"] = str(retry_after)
+        return response, 429
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"detail": "Invalid JSON body"}), 400
+
     run_id = str(data.get("run_id", "")).strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{16,128}", run_id):
+        return jsonify({"detail": "Invalid run ID"}), 400
 
-    board = load_leaderboard_from_disk()
-    key = clean_name.lower()
-    existing = board.get(key)
+    time_sec = data.get("time_sec")
+    if isinstance(time_sec, bool) or not isinstance(time_sec, (int, float)):
+        return jsonify({"detail": "Invalid time"}), 400
+    time_sec = float(time_sec)
+    if not math.isfinite(time_sec) or time_sec < 0 or time_sec > 7 * 24 * 60 * 60:
+        return jsonify({"detail": "Invalid time"}), 400
 
-    new_entry = {
-        "name": clean_name,
-        "score": score,
-        "answered": answered,
-        "total": total,
-        "time_sec": round(time_sec, 1),
-        "run_id": run_id,
-        "updated_at": time.time(),
-    }
+    clean_name = str(data.get("player_name", "")).strip()
+    clean_name = re.sub(r"[\x00-\x1f\x7f]", "", clean_name)[:32] or "Anonymous"
 
-    same_run = bool(existing and run_id and existing.get("run_id") == run_id)
-    is_better = not existing or (new_entry["score"], -new_entry["time_sec"]) >= (
-        existing["score"],
-        -existing["time_sec"],
-    )
+    now = time.time()
+    with LEADERBOARD_LOCK:
+        run = ACTIVE_RUNS.get(run_id)
+        if not run:
+            return jsonify({"detail": "Run not found"}), 400
 
-    if same_run or is_better:
-        board[key] = new_entry
-        save_leaderboard_to_disk(board)
+        questions, _ = load_questions()
+        if run["total"] != len(questions):
+            return jsonify({"detail": "Quiz deck changed"}), 409
+
+        score = int(run["score"])
+        answered = min(len(run["answered_slugs"]), len(questions))
+        total = len(questions)
+
+        board = load_leaderboard_from_disk()
+        key = clean_name.lower()
+        existing = board.get(key)
+
+        new_entry = {
+            "name": clean_name,
+            "score": score,
+            "answered": answered,
+            "total": total,
+            "time_sec": round(time_sec, 1),
+            "run_id": run_id,
+            "updated_at": now,
+        }
+
+        same_run = bool(existing and existing.get("run_id") == run_id)
+        try:
+            existing_better = existing and (
+                (existing.get("score"), -existing.get("time_sec")) >=
+                (new_entry["score"], -new_entry["time_sec"])
+            )
+        except (TypeError, ValueError):
+            existing_better = False
+        is_better = not existing or not existing_better
+
+        if same_run or is_better:
+            board[key] = new_entry
+            save_leaderboard_to_disk(board)
 
     return get_leaderboard()
 

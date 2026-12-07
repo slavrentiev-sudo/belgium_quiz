@@ -61,11 +61,11 @@ export const api = {
   async getQuestions() {
     return fetchWithTimeout("/api/questions", {}, 10000);
   },
-  async checkAnswer(slug, answer) {
+  async checkAnswer(slug, answer, runId) {
     const payload = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, answer }),
+      body: JSON.stringify({ slug, answer, run_id: runId }),
     };
     try {
       return await fetchWithTimeout("/api/check", payload, 7000);
