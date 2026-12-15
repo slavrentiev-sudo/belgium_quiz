@@ -222,24 +222,27 @@ def _draw_back_card(c: canvas.Canvas, q: dict[str, Any], x: float, y: float) -> 
         ans_text = str(ans)
 
     content_bottom = y + 31
+    fact_h = 48
+    fact_top = content_bottom + fact_h
     answer_y = cur_y - 11
-    answer_lines = _wrapped_lines(ans_text, FONT_BOLD, 8.2, inner_w)
-    reserved_fact_height = 22
-    max_answer_lines = max(1, int((answer_y - content_bottom - reserved_fact_height) // 10.5))
-    answer_count = min(len(answer_lines), max_answer_lines)
-    while answer_count > 1 and (answer_count * 10.5 > answer_y - content_bottom - reserved_fact_height):
-        answer_count -= 1
+    answer_bottom = fact_top + 5
+
+    answer_size = 8.2
+    answer_leading = answer_size * 1.28
+    answer_lines = _wrapped_lines(ans_text, FONT_BOLD, answer_size, inner_w)
+    while len(answer_lines) * answer_leading > answer_y - answer_bottom and answer_size > 5.5:
+        answer_size = max(5.5, answer_size - 0.25)
+        answer_leading = answer_size * 1.28
+        answer_lines = _wrapped_lines(ans_text, FONT_BOLD, answer_size, inner_w)
+
     c.setFillColor(BLACK)
-    answer_count = _draw_wrapped_lines(
+    _draw_wrapped_lines(
         c, answer_lines, x + pad, answer_y, inner_w,
-        content_bottom + reserved_fact_height, FONT_BOLD, 8.2, 10.5,
-        max_lines=max_answer_lines,
+        answer_bottom, FONT_BOLD, answer_size, answer_leading,
     )
 
-    fact_top = max(content_bottom + reserved_fact_height, answer_y - answer_count * 10.5 - 5)
-    box_h = fact_top - content_bottom
     c.setFillColor(LIGHT_BG)
-    c.roundRect(x + pad, content_bottom, inner_w, box_h, 3, fill=1, stroke=0)
+    c.roundRect(x + pad, content_bottom, inner_w, fact_h, 3, fill=1, stroke=0)
 
     fact = f"FUN FACT: {str(q.get('fun_fact', '')).strip()}"
     fact_lines = simpleSplit(fact, FONT_REG, 7.3, inner_w - 10)

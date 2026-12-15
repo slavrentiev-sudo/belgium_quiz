@@ -8,6 +8,7 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import simpleSplit
+from cards_pdf import generate_cards_pdf
 
 PAGE_W, PAGE_H = A4
 MARGIN_X = 24
@@ -224,4 +225,6 @@ if __name__ == "__main__":
     ]
     for b, fname in batches:
         if b:
-            build_batch(b, fname)
+            pdf_buf = generate_cards_pdf(b)
+            with open(fname, "wb") as f:
+                f.write(pdf_buf.getvalue())
