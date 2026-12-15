@@ -285,7 +285,15 @@ async function submitAnswer() {
     mediaRow.innerHTML = "";
     mediaRow.classList.add("hidden");
 
-    if (result.fun_image) {
+    if (result.fun_iframe) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fun-link-btn";
+      btn.textContent = result.fun_link_text || "🎨 View artwork";
+      btn.onclick = () => openPageModal(result.fun_iframe, result.fun_link_text || "");
+      mediaRow.appendChild(btn);
+      mediaRow.classList.remove("hidden");
+    } else if (result.fun_image) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fun-link-btn";
@@ -317,14 +325,37 @@ async function submitAnswer() {
 }
 
 function openImageModal(src, caption = "") {
+  const content = $("imageModal").querySelector(".image-modal-content");
+  $("imageModalFrame").hidden = true;
+  $("imageModalFrame").src = "";
+  $("imageModalExternalLink").hidden = true;
+  content.classList.remove("iframe-mode");
+  $("imageModalImg").hidden = false;
   $("imageModalImg").src = src;
   $("imageModalCaption").textContent = caption;
+  $("imageModal").classList.remove("hidden");
+}
+
+function openPageModal(url, caption = "") {
+  const content = $("imageModal").querySelector(".image-modal-content");
+  $("imageModalImg").hidden = true;
+  $("imageModalImg").src = "";
+  $("imageModalCaption").textContent = caption;
+  $("imageModalFrame").src = url;
+  $("imageModalFrame").hidden = false;
+  $("imageModalExternalLink").href = url;
+  $("imageModalExternalLink").hidden = false;
+  content.classList.add("iframe-mode");
   $("imageModal").classList.remove("hidden");
 }
 
 function closeImageModal() {
   $("imageModal").classList.add("hidden");
   $("imageModalImg").src = "";
+  $("imageModalFrame").src = "";
+  $("imageModalFrame").hidden = true;
+  $("imageModalExternalLink").hidden = true;
+  $("imageModal").querySelector(".image-modal-content").classList.remove("iframe-mode");
 }
 
 async function openLeaderboardOverlay(fromQuiz = false) {

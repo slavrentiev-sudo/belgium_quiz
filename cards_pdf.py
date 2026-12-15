@@ -61,6 +61,43 @@ def _draw_cut_grid(c: canvas.Canvas) -> None:
     c.restoreState()
 
 
+def _wrapped_lines(text: str, font: str, size: float, width: float) -> list[str]:
+    return simpleSplit(str(text), font, size, width) or [""]
+
+
+def _draw_wrapped_lines(
+    c: canvas.Canvas,
+    lines: list[str],
+    x: float,
+    y: float,
+    width: float,
+    bottom: float,
+    font: str,
+    size: float,
+    leading: float,
+    max_lines: int | None = None,
+) -> int:
+    available = max(0, int((y - bottom) // leading) + 1)
+    if max_lines is not None:
+        available = min(available, max_lines)
+    visible = lines[:available]
+    if len(visible) < len(lines) and visible:
+        last = visible[-1].rstrip()
+        while last and pdfmetrics.stringWidth(last + "...", font, size) > width:
+            last = last[:-1]
+        visible[-1] = last + "..."
+    c.saveState()
+    path = c.beginPath()
+    path.rect(x, bottom, width, max(0, y - bottom + size))
+    c.clipPath(path, stroke=0, fill=0)
+    c.setFont(font, size)
+    for line in visible:
+        c.drawString(x, y, line)
+        y -= leading
+    c.restoreState()
+    return len(visible)
+
+
 def _draw_front_card(c: canvas.Canvas, q: dict[str, Any], x: float, y: float) -> None:
     pad = 12
     inner_w = CARD_W - 2 * pad
@@ -77,38 +114,77 @@ def _draw_front_card(c: canvas.Canvas, q: dict[str, Any], x: float, y: float) ->
     c.setFillColor(BLACK)
     c.drawCentredString(x + CARD_W - pad - bw / 2, top - 8, badge)
 
-    cur_y = top - 23
-    c.setFont(FONT_REG, 8.0)
-    c.setFillColor(BLACK)
-    for line in simpleSplit(str(q["question"]).strip(), FONT_REG, 8.0, inner_w):
-        c.drawString(x + pad, cur_y, line)
-        cur_y -= 10.2
-
-    cur_y -= 3
+    content_top = top - 23
+    content_bottom = y + 31
     options = q.get("options") or []
     q_type = q.get("type", "choice")
+    question = str(q["question"]).strip()
+
+    def layout(size: float) -> tuple[list[str], list[Any], float]:
+        leading = size * 1.28
+        question_lines = _wrapped_lines(question, FONT_REG, size, inner_w)
+        if len(options) >= 6:
+            col_w = (inner_w - 8) / 2
+            rows = []
+            for idx in range(0, len(options), 2):
+                row = []
+                for col, option_idx in enumerate((idx, idx + 1)):
+                    if option_idx >= len(options):
+                        row.append((col, []))
+                        continue
+                    prefix = f"{option_idx + 1}. " if q_type == "multi_select" else "• "
+                    text = f"{prefix}{options[option_idx]}"
+                    row.append((col, _wrapped_lines(text, FONT_REG, size, col_w)))
+                rows.append(row)
+            height = len(question_lines) * leading + (3 if rows else 0)
+            height += sum(max((len(lines) for _, lines in row), default=1) * leading + 2 for row in rows)
+            return question_lines, rows, height
+
+        option_lines = []
+        height = len(question_lines) * leading + (3 if options else 0)
+        option_font = FONT_REG if q_type == "order" else FONT_BOLD
+        for idx, option in enumerate(options):
+            prefix = "• " if q_type == "order" else f"{'ABCDE'[idx] if idx < 5 else idx + 1}) "
+            lines = _wrapped_lines(f"{prefix}{option}", option_font, size, inner_w)
+            option_lines.append(lines)
+            height += len(lines) * leading + 1.5
+        return question_lines, option_lines, height
+
+    size = 8.0
+    question_lines, option_layout, content_height = layout(size)
+    while content_height > content_top - content_bottom and size > 5.0:
+        size = max(5.0, size - 0.25)
+        question_lines, option_layout, content_height = layout(size)
+
+    c.setFillColor(BLACK)
+    leading = size * 1.28
+    cur_y = content_top
+    c.setFillColor(BLACK)
+    question_count = _draw_wrapped_lines(
+        c, question_lines, x + pad, cur_y, inner_w, content_bottom,
+        FONT_REG, size, leading,
+    )
+    cur_y -= question_count * leading + (3 if options else 0)
 
     if options:
         if len(options) >= 6:
-            col_w = inner_w / 2
-            for idx, opt in enumerate(options):
-                col_i = idx % 2
-                row_i = idx // 2
-                ox = x + pad + col_i * col_w
-                oy = cur_y - row_i * 11
-                prefix = f"{idx + 1}. " if q_type == "multi_select" else "• "
-                c.setFont(FONT_REG, 7.6)
-                c.drawString(ox, oy, f"{prefix}{opt}")
+            col_w = (inner_w - 8) / 2
+            for row in option_layout:
+                row_lines = max((len(lines) for _, lines in row), default=1)
+                for col, lines in row:
+                    _draw_wrapped_lines(
+                        c, lines, x + pad + col * (col_w + 8), cur_y,
+                        col_w, content_bottom, FONT_REG, size, leading,
+                    )
+                cur_y -= row_lines * leading + 2
         else:
-            letters = ["A)", "B)", "C)", "D)", "E)"]
-            for idx, opt in enumerate(options):
-                prefix = "• " if q_type == "order" else f"{letters[idx]} "
-                lines = simpleSplit(f"{prefix}{opt}", FONT_REG, 7.6, inner_w)
-                for li, line in enumerate(lines):
-                    c.setFont(FONT_BOLD if li == 0 and q_type != "order" else FONT_REG, 7.6)
-                    c.drawString(x + pad, cur_y, line)
-                    cur_y -= 9.5
-                cur_y -= 1.5
+            for lines in option_layout:
+                count = _draw_wrapped_lines(
+                    c, lines, x + pad, cur_y, inner_w, content_bottom,
+                    FONT_BOLD if q_type != "order" else FONT_REG,
+                    size, leading,
+                )
+                cur_y -= count * leading + 1.5
 
     foot_y = y + 12
     c.setFont(FONT_BOLD, 6.2)
@@ -138,7 +214,6 @@ def _draw_back_card(c: canvas.Canvas, q: dict[str, Any], x: float, y: float) -> 
     c.setFont(FONT_BOLD, 6.8)
     c.setFillColor(RED)
     c.drawString(x + pad, cur_y, "ANSWER")
-    cur_y -= 11
 
     ans = q.get("answer_display") or q.get("answer")
     if isinstance(ans, list):
@@ -146,26 +221,36 @@ def _draw_back_card(c: canvas.Canvas, q: dict[str, Any], x: float, y: float) -> 
     else:
         ans_text = str(ans)
 
-    c.setFont(FONT_BOLD, 8.2)
+    content_bottom = y + 31
+    answer_y = cur_y - 11
+    answer_lines = _wrapped_lines(ans_text, FONT_BOLD, 8.2, inner_w)
+    reserved_fact_height = 22
+    max_answer_lines = max(1, int((answer_y - content_bottom - reserved_fact_height) // 10.5))
+    answer_count = min(len(answer_lines), max_answer_lines)
+    while answer_count > 1 and (answer_count * 10.5 > answer_y - content_bottom - reserved_fact_height):
+        answer_count -= 1
     c.setFillColor(BLACK)
-    for line in simpleSplit(ans_text, FONT_BOLD, 8.2, inner_w):
-        c.drawString(x + pad, cur_y, line)
-        cur_y -= 10.5
+    answer_count = _draw_wrapped_lines(
+        c, answer_lines, x + pad, answer_y, inner_w,
+        content_bottom + reserved_fact_height, FONT_BOLD, 8.2, 10.5,
+        max_lines=max_answer_lines,
+    )
 
-    cur_y -= 4
+    fact_top = max(content_bottom + reserved_fact_height, answer_y - answer_count * 10.5 - 5)
+    box_h = fact_top - content_bottom
+    c.setFillColor(LIGHT_BG)
+    c.roundRect(x + pad, content_bottom, inner_w, box_h, 3, fill=1, stroke=0)
+
     fact = f"FUN FACT: {str(q.get('fun_fact', '')).strip()}"
     fact_lines = simpleSplit(fact, FONT_REG, 7.3, inner_w - 10)
-    box_h = len(fact_lines) * 9.3 + 10
-
-    c.setFillColor(LIGHT_BG)
-    c.roundRect(x + pad, cur_y - box_h + 7, inner_w, box_h, 3, fill=1, stroke=0)
-
-    fy = cur_y - 3
+    fact_y = fact_top - 9
+    max_fact_lines = max(0, int((fact_y - content_bottom - 4) // 9.3) + 1)
     c.setFont(FONT_REG, 7.3)
     c.setFillColor(BLACK)
-    for line in fact_lines:
-        c.drawString(x + pad + 5, fy, line)
-        fy -= 9.3
+    _draw_wrapped_lines(
+        c, fact_lines, x + pad + 5, fact_y, inner_w - 10,
+        content_bottom + 4, FONT_REG, 7.3, 9.3, max_lines=max_fact_lines,
+    )
 
     foot_y = y + 12
     c.setFont(FONT_BOLD, 6.2)

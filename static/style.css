@@ -375,6 +375,22 @@ input:focus { border-color: var(--ow-blue-bright); box-shadow: 0 0 0 3px rgba(0,
   border-radius: 10px;
   object-fit: contain;
 }
+.image-modal-content.iframe-mode {
+  width: min(100%, 1100px);
+  height: 85vh;
+  align-items: stretch;
+}
+.image-modal-content iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+.image-modal-content.iframe-mode .image-modal-caption {
+  flex: 0 0 auto;
+}
 .image-modal-caption {
   margin-top: 8px;
   font-size: 0.86rem;

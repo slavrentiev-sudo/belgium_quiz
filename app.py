@@ -46,6 +46,7 @@ def add_noindex_header(response):
         "script-src 'self'; "
         "style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data: https:; "
+        "frame-src 'self' https://www.wikiart.org; "
         "base-uri 'self'; "
         "frame-ancestors 'none'; "
         "object-src 'none'"
@@ -334,6 +335,7 @@ def api_check():
         "correct_answer": correct_display,
         "fun_fact": q.get("fun_fact", ""),
         "fun_image": q.get("fun_image", ""),
+        "fun_iframe": q.get("fun_iframe", ""),
         "fun_link": q.get("fun_link", ""),
         "fun_link_text": q.get("fun_link_text", ""),
     })

@@ -1,0 +1,16 @@
+id: 32
+category: "Belgian Art & Surrealism"
+type: choice
+question: "In René Magritte's painting \"The Son of Man,\" what object obscures the man's face?"
+options:
+  - "A green apple"
+  - "A black umbrella"
+  - "A white dove"
+  - "A bowler hat"
+answer: "A green apple"
+hint: "Look at the fruit floating directly in front of his face."
+fun_fact: >
+  Magritte painted The Son of Man in 1964 and described it as a self-portrait.
+  The apple hides most of the man's face, but part of his eye remains visible.
+fun_iframe: "https://www.wikiart.org/en/rene-magritte/son-of-man-1964"
+fun_link_text: "🎨 View The Son of Man on WikiArt"
